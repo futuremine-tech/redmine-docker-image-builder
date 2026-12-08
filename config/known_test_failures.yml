@@ -1,0 +1,70 @@
+# 許容する既知のテスト失敗 [DIB-REQ-F14]
+#
+# ここに載せたテストは毎回実行する（スキップしない）。失敗してもpushを妨げないが、
+# ここに無い失敗が1件でもあればpushしない。
+# 載せたテストが失敗しなくなった場合はビルドログに出るので、外すかどうかを判断する。
+#
+# test  : テストID（Class#method）
+# series: 対象とするRedmine本体の系列（MAJOR.MINOR）の配列（必須）。RedMicaは中身のRedmineの系列で判定する。
+#         対象外の系列では項目が無いものとして扱う（失敗すれば許容しない）
+# reason: 許容する理由（必須）
+
+known_failures:
+  # rails-dom-testing の :match() 疑似セレクタが、Nokogiri 1.19.5 以降の CSS 文字列リテラルの
+  # 扱い（バックスラッシュエスケープの解釈）に追従しておらず、正規表現が壊れて常に不一致になる。
+  # 実際のレスポンスには正しいダイジェスト付きURLが出力されており、実害はない（DIB #136）。
+  # 6.0〜7.0 はいずれも propshaft で :match() に正規表現を渡す書き方。5.1 は Sprockets で書き方が違い、失敗しない。
+  - test: "ThemesTest#test_application_css"
+    series: ["6.0", "6.1", "7.0"]
+    reason: "rails-dom-testing の :match() が Nokogiri 1.19.5 以降に未追従（アセットのダイジェスト。実害なし。DIB #136）"
+  - test: "ThemesTest#test_use_default_favicon_if_theme_provides_none"
+    series: ["6.0", "6.1", "7.0"]
+    reason: "rails-dom-testing の :match() が Nokogiri 1.19.5 以降に未追従（アセットのダイジェスト。実害なし。DIB #136）"
+  - test: "ThemesTest#test_with_sub_uri"
+    series: ["6.0", "6.1", "7.0"]
+    reason: "rails-dom-testing の :match() が Nokogiri 1.19.5 以降に未追従（アセットのダイジェスト。実害なし。DIB #136）"
+  - test: "IssuesControllerTest#test_show_should_display_attachment_icons_by_mime_type"
+    series: ["6.0", "6.1", "7.0"]
+    reason: "rails-dom-testing の :match() が Nokogiri 1.19.5 以降に未追従（アセットのダイジェスト。実害なし。DIB #136）"
+  - test: "IssuesControllerTest#test_get_edit_for_issue_with_transition_warning_should_show_the_warning"
+    series: ["6.0", "6.1", "7.0"]
+    reason: "rails-dom-testing の :match() が Nokogiri 1.19.5 以降に未追従（アセットのダイジェスト。実害なし。DIB #136）"
+  - test: "LayoutTest#test_wiki_formatter_header_tags"
+    series: ["6.0", "6.1", "7.0"]
+    reason: "rails-dom-testing の :match() が Nokogiri 1.19.5 以降に未追従（アセットのダイジェスト。実害なし。DIB #136）"
+  # redmine 6.0.1固有（6.0系列の早期パッチ）。本家側で後のパッチまでに修正済み。DIB #138
+  - test: "IconsHelperTest#test_principal_icon_should_return_nil_for_non_group_classes"
+    series: ["6.0"]
+    reason: "principal_iconの型チェック実装自体は変わらないが、6.0.1のテストコードが旧い呼び出し方（文字列渡し）のまま。6.0.10ではPrincipalオブジェクト渡しに修正済み（DIB #138）"
+  - test: "RepositoryMercurialTest#test_fetch_changesets_from_scratch"
+    series: ["6.0"]
+    reason: "Mercurial 5.1以降でのskipガードが6.0.1のテストには無い（6.0.10では本家コミットへの参照付きで追加済み）。ビルド環境のMercurialが5.1以降のため失敗する（DIB #138）"
+  - test: "RepositoryMercurialTest#test_latest_changesets"
+    series: ["6.0"]
+    reason: "Mercurial 5.1以降でのskipガードが6.0.1のテストには無い（6.0.10では本家コミットへの参照付きで追加済み）。ビルド環境のMercurialが5.1以降のため失敗する（DIB #138）"
+  - test: "QueryTest#test_filter_updated_on_any_should_return_issues_with_updated_on_greater_than_created_on"
+    series: ["6.0"]
+    reason: "fixtureのcreated_on/updated_onが別々の1.minute.ago呼び出しで生成されるタイミング依存の既知のflaky test（テストコード・fixtureは6.0.10と同一）。実害なし（DIB #138）"
+  - test: "QueryTest#test_filter_updated_on_none_should_return_issues_with_updated_on_equal_with_created_on"
+    series: ["6.0"]
+    reason: "fixtureのcreated_on/updated_onが別々の1.minute.ago呼び出しで生成されるタイミング依存の既知のflaky test（テストコード・fixtureは6.0.10と同一）。実害なし（DIB #138）"
+  # redmine 6.0.5固有（6.0系列の早期パッチ）。テストコードの期待値が実際の出力（スペース区切り）に
+  # 追従しておらず、6.0.6で期待値側が修正済み。実際のアプリの出力自体は変わっていない（DIB #138）
+  - test: "DocumentsControllerTest#test_index_with_long_description"
+    series: ["6.0"]
+    reason: "期待値の文中に二重スペースが残っているが実際の出力は一重スペース。6.0.6で期待値を一重スペースに修正済み（DIB #138）"
+  - test: "IssuesControllerTest#test_index_with_last_notes_column"
+    series: ["6.0"]
+    reason: "期待値の'inline image:'直後に二重スペースが残っているが実際の出力は一重スペース。6.0.6で期待値を一重スペースに修正済み（DIB #138）"
+  - test: "AttachmentsControllerTest#test_show_diff"
+    series: ["6.0"]
+    reason: "期待する正規表現がファイル名直後にタブ文字を要求しているが実際の出力はスペース。6.0.6で正規表現をスペースに修正済み（DIB #138）"
+  - test: "AttachmentsControllerTest#test_show_diff_latin_1"
+    series: ["6.0"]
+    reason: "期待する正規表現がファイル名直後にタブ文字を要求しているが実際の出力はスペース。6.0.6で正規表現をスペースに修正済み（DIB #138）"
+  - test: "AttachmentsControllerTest#test_show_diff_replace_cannot_convert_content"
+    series: ["6.0"]
+    reason: "期待する正規表現がファイル名直後にタブ文字を要求しているが実際の出力はスペース。6.0.6で正規表現をスペースに修正済み（DIB #138）"
+  - test: "Redmine::ApiTest::NewsTest#test_GET_/news/:id.xml"
+    series: ["6.0"]
+    reason: "期待値が改行入りの複数行文字列だが実際の出力は改行がスペースに置き換わった単一行。6.0.6で期待値を単一行に修正済み（DIB #138）"

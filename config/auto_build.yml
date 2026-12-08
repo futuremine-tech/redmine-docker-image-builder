@@ -1,0 +1,16 @@
+# 本家新バージョンの自動検知（scripts/detect.rb）の設定 [DIB-REQ-F08] [DIB-REQ-F09]
+#
+# min_version: このバージョン未満は自動検知の対象外にする（x.y.z形式）。
+#              未設定のproductは、検知結果の表示はできるが自動ビルドはできない。
+# exclude    : 自動検知の対象外にするバージョンと、その理由。解除するまで検知されない。
+#              バージョンを指定した手動実行（detect.rb --version / workflow_dispatch の version）には適用されない。
+#
+# 環境固有の情報（Docker Hubのnamespace等）はここに書かず、環境変数で指定する。
+
+redmica:
+  min_version: "3.2.2"
+  exclude: []
+
+redmine:
+  min_version: "6.0.1"
+  exclude: []

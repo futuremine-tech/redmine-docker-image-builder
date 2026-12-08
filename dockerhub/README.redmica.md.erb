@@ -1,0 +1,76 @@
+# RedMica Docker イメージ
+
+[RedMica](https://www.redmica.jp/) の各リリースに対応する Docker イメージです。
+
+公式の RedMica イメージ（[redmica/redmica](https://hub.docker.com/r/redmica/redmica)）は v3.1.7 で更新が止まっています。このイメージは、それ以降の RedMica のリリースに追従してビルドしています。あわせて、OS パッケージ・Ruby 本体・`gosu`バイナリの脆弱性対策や、添付ファイルプレビュー向けの`pandoc`同梱などの改善も施しています。
+
+<% if latest_version -%>
+- latest タグ: `<%= latest_version %>`
+<% end -%>
+- すべてのバージョン: [Tags](https://hub.docker.com/r/<%= namespace %>/redmica/tags)
+
+---
+
+## 使い方
+
+`docker pull <%= namespace %>/redmica:<%= latest_version || "<version>" %>`
+
+公式 Redmine イメージ（[redmine](https://hub.docker.com/_/redmine)）や、ファーエンドテクノロジー社による RedMica Docker イメージ（[redmica/redmica](https://hub.docker.com/r/redmica/redmica)）と同じエントリポイント（`bundle install`・DBマイグレーション等）を踏襲しているため、基本的な使い方はこれらのイメージの README を参照してください。
+
+## イメージの内容
+
+公式 Redmine イメージ（`redmine:<RedMicaが対応するRedmineバージョン>`）をベースに、RedMica のソースへ差し替えています。あわせて以下を適用しています。
+
+- OS パッケージの脆弱性パッチ（`apt-get upgrade`）
+- gosu バイナリの差し替え（Debian パッケージ管理外のため`apt-get upgrade`の対象外）
+- 添付ファイルプレビュー機能向けの`pandoc`同梱（RedMica 4.1.0 以降）
+- Ruby 本体の、Redmine コアの系列ごとに指定した、Ruby2Shell として知られる複数の Ruby の脆弱性に対応したバージョンへの差し替え（RedMica 3.1.0 以降。あわせて RubyGems を更新）
+- Nokogiri のバージョンの固定（固定したバージョンに合わせて、テストの期待値を一部補正）
+- Mercurial リポジトリ連携の python3 対応パッチ（Redmine コアバージョンが 6.1.0 未満の場合）
+
+各バージョンは、Rails のテストが通過したもの（実害がないと確認済みの既知のテスト失敗を除く）だけを公開しています。
+
+注）x86_64（amd64）のみに対応しています。arm64 には対応していません。
+
+## 利用イメージの選び方
+
+RedMica は、Redmine の次期バージョンに入る予定の新機能をいち早く取り込んだ、Redmine 互換のディストリビューションです。
+
+| イメージ | 内容 | こんな場合に |
+|---|---|---|
+| [futuremine/redmine](https://hub.docker.com/r/futuremine/redmine) | 公式 Redmine イメージに、脆弱性対策などの改善を施したイメージ | Redmine を、脆弱性対策を施した状態で使いたい |
+| [futuremine/redmica](https://hub.docker.com/r/futuremine/redmica)<%= "（このページ）" if namespace == "futuremine" %> | RedMica の各リリースに対応し、脆弱性対策などの改善を施したイメージ | RedMica の新しいリリース（v3.2.0 以降）を使いたい |
+| [redmine](https://hub.docker.com/_/redmine)（Docker 公式） | Docker 公式の Redmine イメージ | 公式イメージをそのまま使いたい |
+| [redmica/redmica](https://hub.docker.com/r/redmica/redmica)（ファーエンドテクノロジー社） | RedMica の公式イメージ（v3.1.7 で更新が止まっています） | RedMica v3.1.7 以前を使いたい |
+<% if namespace != "futuremine" -%>
+| [<%= namespace %>/redmine](https://hub.docker.com/r/<%= namespace %>/redmine) | futuremine のイメージビルダーを利用した、別の提供者による Docker イメージ（Redmine） | この提供者のイメージを使いたい |
+| [<%= namespace %>/redmica](https://hub.docker.com/r/<%= namespace %>/redmica)（このページ） | futuremine のイメージビルダーを利用した、別の提供者による Docker イメージ（RedMica） | この提供者のイメージを使いたい |
+<% end -%>
+
+## ライセンス
+
+### イメージに同梱されるソフトウェア
+
+- RedMica 本体は [GPL v2 or later](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) で公開されています。
+- gosu（権限降格用）は [Apache License 2.0](https://github.com/tianon/gosu/blob/1.17/LICENSE) で公開されています。
+- pandoc（添付ファイルプレビュー機能向け。RedMica 4.1.0 以降のイメージに同梱）は [GPL version 2 or later](https://github.com/jgm/pandoc/blob/3.10.1/COPYRIGHT) で公開されています。対応するソースコードは [pandoc 3.10.1 のリリースページ](https://github.com/jgm/pandoc/releases/tag/3.10.1) から入手できます。
+- このイメージに同梱されるその他のソフトウェア（OS パッケージ等）のライセンス遵守については、利用者側で確認してください。
+<% if source_url -%>
+
+### イメージのビルドツール（redmine-docker-image-builder）
+
+- GPL v2 or later で公開しています。
+- Copyright (c) 2026 [Futuremine Technologies](https://futuremine.jp/)
+- ソースコード: <%= source_url %>
+<% end -%>
+<% if namespace == "futuremine" -%>
+
+## Futuremine Technologiesについて
+
+Futuremine Technologies は、Redmine を軸に、さまざまな OSS を組み合わせたり開発したりすることで新しい価値の発見に取り組む個人事業主です。Redmine の運用改善・定着の支援や、プラグイン・ツールの開発を行っています。AI 駆動開発の支援なども承ります。
+
+お問合せ・ご相談は、公式サイトのお問合せフォーム、または X にお願いいたします。
+
+- 公式サイト: https://futuremine.jp/
+- X: https://x.com/FuturemineTech
+<% end -%>
